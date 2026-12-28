@@ -10,6 +10,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "app/src/main/assets/chargers.json"
 PBF = ["https://download.geofabrik.de/europe/slovakia-latest.osm.pbf",
        "https://download.openstreetmap.fr/extracts/europe/slovakia-latest.osm.pbf"]
+PLATENE_SIETE = {"GreenWay", "ZSE Drive", "MOL Plugee", "Ionity", "OMV eMotion", "ejoin", "GTIS", "Lidl"}
 NETS = [("zse", "ZSE Drive"), ("zapadoslov", "ZSE Drive"), ("greenway", "GreenWay"), ("agevolt", "AgeVolt"), ("ejoin", "ejoin"),
         ("omv", "OMV eMotion"), ("emotion", "OMV eMotion"), ("mol plugee", "MOL Plugee"), ("slovnaft", "MOL Plugee"), ("tesla", "Tesla"),
         ("ionity", "Ionity"), ("lidl", "Lidl"), ("vychodoslov", "VSE"), ("shell", "Shell Recharge"), ("evmapa", "evmapa"),
@@ -253,7 +254,8 @@ def main():
         if r["i"] in fix["overene"]:
             r["f"], r["u"], r["d"], r["p"] = 3, 0, fix["overene"][r["i"]], 0
         # záznam „zadarmo“ starší ako z roku 2019 už nie je dôveryhodný
-        if r["f"] == 2 and r["d"] < "2019":
+        # a siete, ktoré na Slovensku bežne účtujú, sa za bezplatné neoznačia, kým to niekto neoverí
+        if r["f"] == 2 and (r["d"] < "2019" or r["o"] in PLATENE_SIETE):
             r["f"] = 0
         if not r["c"] or re.search(r"okres|district|region", r["c"], re.I):
             t = min(towns, key=lambda t: math.hypot(t[1] - r["la"], (t[2] - r["lo"]) * 0.66))
